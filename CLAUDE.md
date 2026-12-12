@@ -19,7 +19,7 @@ src/alc.asm       醉酒值掛鉤（nasm）
 src/sub.asm       進度子系統指標擷取掛鉤（nasm）
 reference/        CE 表與實測用 Lua 腳本
 build.bat         Windows 編譯腳本
-PUKEY_Trainer.exe 目前編好的版本（2026/12/12 用 CodeBlocks 附的 gcc 8.1 編譯；v0.2，已實機驗證，發布在 GitHub Release）
+PUKEY_Trainer.exe 目前編好的版本（2026/12/12 用 CodeBlocks 附的 gcc 8.1 編譯；v0.2 + 等級/XP，已實機驗證；GitHub Release 目前是 v0.2）
 TESTING.md        實機測試清單
 ```
 
@@ -121,7 +121,7 @@ Drink 物件：+34 DrinkID，+4C Alcohol，+5C TP，+90 AdditionalSkills（TArra
 - 欄位：238 CurrentCoins、23C CurrentAlcoholMax、240 PersistentAlcoholMaxBonus、
   **244 CurrentLP（蠟燭 = 醉倒後在廁所復活的次數）**、248 CurrentMaxLP、24C PlayerLevel、
   250 TotalXP、234 BaseHandLimit、26C CurrentRound、278 InitialActiveTrickCount
-- `SaveData = [Subsys+3D8]`：1C4 Coins、1C8 LP、1BC AlcoholMax、1D8 Difficulty、
+- `SaveData = [Subsys+3D8]`：1C4 Coins、1C8 LP、1BC AlcoholMax、1D0 PlayerLevel、1D4 TotalXP、1D8 Difficulty、
   A8 CurrentSkillItemIDs、98 UnlockedDrinkIDs、158 AchievedEndingIDs
 
 ### 醉酒值計算掛鉤（「不會醉倒」）

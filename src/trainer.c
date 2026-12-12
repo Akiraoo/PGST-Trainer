@@ -489,7 +489,7 @@ static DWORD WINAPI worker(LPVOID p) {
 enum {
     ID_STATUS = 100, ID_ALC_E, ID_ALC_SET, ID_MAX_SET, ID_MODE,
     ID_OPP_E, ID_OPP_SET, ID_LP_E, ID_LP_SET, ID_LP_LOCK,
-    ID_COIN_E, ID_COIN_SET, ID_SUPER_E, ID_SUPER_SET,
+    ID_COIN_E, ID_COIN_SET, ID_LV_E, ID_LV_SET, ID_XP_E, ID_XP_SET, ID_SUPER_E, ID_SUPER_SET,
     ID_HAND, ID_SWAP_TO, ID_SWAP, ID_FIND, ID_AUTO_LIST, ID_AUTO_ON, ID_MSG
 };
 #define WM_APP_SAY (WM_APP + 1)
@@ -537,7 +537,7 @@ static const char *modeName(int m) { return m == 1 ? "只有我" : m == 2 ? "雙
 
 // ---------------- 動作（action 執行緒） ----------------
 enum { A_SET_ALC = 1, A_SET_MAX, A_MODE, A_SET_OPP, A_SET_LP, A_LP_LOCK, A_LP_UNLOCK,
-       A_COIN, A_SUPER, A_SWAP, A_FIND, A_AUTO_ON, A_AUTO_OFF };
+       A_COIN, A_LEVEL, A_XP, A_SUPER, A_SWAP, A_FIND, A_AUTO_ON, A_AUTO_OFF };
 typedef struct { int code; int v, hasV, idx; i32 ids[16]; int n; } Act;
 static Act pend;
 static volatile LONG busy;
@@ -589,6 +589,13 @@ static void doAct(Act *a) {
         wi(s + 0x238, a->v);
         u64 sd = rq(s + 0x3D8); if (isObj(sd)) wi(sd + 0x1C4, a->v);
         say("金幣設成 %d", a->v); break; }
+    case A_LEVEL: case A_XP: {
+        u64 s = getSubsys();
+        if (!s) { say("還沒抓到進度資料，到會顯示金幣的畫面再試"); break; }
+        int lv = a->code == A_LEVEL;
+        wi(s + (lv ? 0x24C : 0x250), a->v);                       // CurrentPlayerLevel / CurrentTotalXP
+        u64 sd = rq(s + 0x3D8); if (isObj(sd)) wi(sd + (lv ? 0x1D0 : 0x1D4), a->v);   // SaveData PlayerLevel / TotalXP
+        say("%s設成 %d", lv ? "等級" : "XP", a->v); break; }
     case A_SUPER:
         if (!ds) { say("不在對決中"); break; }
         if (hkAlc.cave) { unsigned char b = 0; wr(hkAlc.cave + ALC_MODE, &b, 1); }
@@ -743,9 +750,9 @@ static void refreshStatus(void) {
     if (op && op != ds) AP("對手醉酒值：%d / %d\n", ri0(op + 0x124), ri0(op + 0x12C));
     else    AP("對手醉酒值：（對手喝過一杯後才抓得到）\n");
     u64 s = getSubsys();
-    if (s) AP("蠟燭：%d / %d%s　　金幣：%d\n", ri0(s + 0x244), ri0(s + 0x248),
-              lpLock ? "（鎖定中）" : "", ri0(s + 0x238));
-    else   AP("蠟燭/金幣：（到會顯示金幣的畫面讓遊戲讀一次）\n");
+    if (s) AP("蠟燭：%d / %d%s　金幣：%d　等級：%d　XP：%d\n", ri0(s + 0x244), ri0(s + 0x248),
+              lpLock ? "（鎖定中）" : "", ri0(s + 0x238), ri0(s + 0x24C), ri0(s + 0x250));
+    else   AP("蠟燭/金幣/等級：（到會顯示金幣的畫面讓遊戲讀一次）\n");
     int mode = hkAlc.cave ? (int)rb(hkAlc.cave + ALC_MODE) : 0;
     AP("不會醉倒：%s", hkAlc.cave ? modeName(mode) : "無法使用");
     if (autoOn) {
@@ -836,6 +843,9 @@ static void buildUi(void) {
     y += 32;
     label("金幣", 12, y, 90); edit(x1, y, 78, ID_COIN_E, ""); button("設定", x2, y, 102, ID_COIN_SET);
     y += 32;
+    label("等級", 12, y, 90); edit(x1, y, 78, ID_LV_E, ""); button("設定", x2, y, 102, ID_LV_SET);
+    label("XP", x3, y, 30); edit(x3 + 34, y, 90, ID_XP_E, ""); button("設定", x3 + 130, y, 80, ID_XP_SET);
+    y += 32;
     label("超醉 上限 +", 12, y, 90); edit(x1, y, 78, ID_SUPER_E, "15");
     button("套用（隱藏結局用）", x2, y, 160, ID_SUPER_SET);
     y += 40;
@@ -883,6 +893,8 @@ static void onCommand(int id, int notify) {
     case ID_OPP_SET:  needNum(ID_OPP_E, A_SET_OPP); break;
     case ID_LP_SET:   needNum(ID_LP_E, A_SET_LP); break;
     case ID_COIN_SET: needNum(ID_COIN_E, A_COIN); break;
+    case ID_LV_SET:   needNum(ID_LV_E, A_LEVEL); break;
+    case ID_XP_SET:   needNum(ID_XP_E, A_XP); break;
     case ID_SUPER_SET: needNum(ID_SUPER_E, A_SUPER); break;
     case ID_MODE:
         if (notify != CBN_SELCHANGE) break;
@@ -969,7 +981,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR cmd, int show) {
     RegisterClassW(&wc);
 
     DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
-    RECT rc = { 0, 0, S(568), S(644) };
+    RECT rc = { 0, 0, S(568), S(676) };
     AdjustWindowRect(&rc, style, FALSE);
     hwndMain = CreateWindowExW(0, wc.lpszClassName, W("PUKEY GODDESS SHOT TRICK 修改器"), style,
                                CW_USEDEFAULT, CW_USEDEFAULT, rc.right - rc.left, rc.bottom - rc.top,

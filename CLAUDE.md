@@ -19,7 +19,7 @@ src/alc.asm       醉酒值掛鉤（nasm）
 src/sub.asm       進度子系統指標擷取掛鉤（nasm）
 reference/        CE 表與實測用 Lua 腳本
 build.bat         Windows 編譯腳本
-PUKEY_Trainer.exe 目前編好的版本（2026/12/12 用 CodeBlocks 附的 gcc 8.1 編譯；v0.2 + 等級/XP，已實機驗證；GitHub Release 目前是 v0.2）
+PUKEY_Trainer.exe 目前編好的版本（2026/12/12 用 CodeBlocks 附的 gcc 8.1 編譯；v0.3，已實機驗證，發布在 GitHub Release）
 TESTING.md        實機測試清單
 ```
 

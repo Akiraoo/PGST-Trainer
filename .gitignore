@@ -1,0 +1,15 @@
+# 編譯產物（用 build.bat 自己編）
+*.exe
+*.o
+*.bin
+*.lst
+
+# bbfox 的 CE 表是別人的作品，不重新散布（來源見 README）
+reference/*.CT
+
+# 記憶體傾印結果：內含遊戲文字（台詞、卡片說明），不公開
+reference/card_names_dump*.txt
+
+# log
+log.txt
+*.log

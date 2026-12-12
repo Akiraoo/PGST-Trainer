@@ -47,6 +47,9 @@ gcc -O2 -Wall -static -s -mwindows -o PUKEY_Trainer.exe src/trainer.c
 | `CLAUDE.md` | 記憶體結構、AOB、偏移等技術筆記 |
 | `TESTING.md` | 實機測試清單 |
 
+## 授權
+[MIT License](LICENSE)。只涵蓋本 repo 的程式碼與文件；遊戲本身與 bbfox 的 CE 表不在此授權範圍內。
+
 ## 致謝
 GWorld 指標鏈、DrinkerStatus / PlayerProgressSubsystem 的結構與兩個掛鉤的 AOB，
 參考自 bbfox 製作的 Cheat Engine 表（2026/12/11 版）。該表是 bbfox 的作品，本 repo 不收錄，請到原作者發布處取得。

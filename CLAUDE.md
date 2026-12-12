@@ -19,7 +19,7 @@ src/alc.asm       醉酒值掛鉤（nasm）
 src/sub.asm       進度子系統指標擷取掛鉤（nasm）
 reference/        CE 表與實測用 Lua 腳本
 build.bat         Windows 編譯腳本
-PUKEY_Trainer.exe 目前編好的版本（2026/12/12 用 CodeBlocks 附的 gcc 8.1 編譯，尚未在實機驗證）
+PUKEY_Trainer.exe 目前編好的版本（2026/12/12 用 CodeBlocks 附的 gcc 8.1 編譯；v0.2，已實機驗證，發布在 GitHub Release）
 TESTING.md        實機測試清單
 ```
 
@@ -144,7 +144,7 @@ Drink 物件：+34 DrinkID，+4C Alcohol，+5C TP，+90 AdditionalSkills（TArra
   修改器選項 10 會把醉酒值墊到上限 +N，並關閉「不會醉倒」。**跌倒機率判定還沒找到。**
 
 ## 待辦 / 已知問題（優先順序由上而下）
-1. **實機驗證** `PUKEY_Trainer.exe`：GWorld、兩個掛鉤、手牌定位、自動換牌、LP 是否能正常運作
+1. ~~實機驗證~~（2026/12/12 v0.2 全部功能實機驗證通過，見 TESTING.md）
 2. ~~顯示卡名~~（2026/12/12 已完成，用寫死的對照表；如果要支援其他語言或改版新增的卡，改成用 FTextId 查翻譯表）
 3. vtable 偏移失效時的備援定位：從 DrinkHistory 取得 Skill Class → 找手牌實例 →
    找指向它的陣列槽 → 用值域掃描找 TArray 標頭 → 回推 mgr−0x300（Lua 版 `scanFromSkills` 已有實作可參考）

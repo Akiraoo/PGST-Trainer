@@ -273,11 +273,13 @@ static int tarr(u64 p, u64 *data, i32 *num) {
     return 1;
 }
 
+#define MAXDECK 32   // 牌組（+2F0）張數上限。2026/12/12 實測解鎖後有 9 張，原本的 8 太小
+
 static int validMgr(u64 m, int strict) {
     if (!isObj(m)) return 0;
     u64 dd, hd; i32 dn, hn;
     if (!tarr(m + 0x2F0, &dd, &dn) || !tarr(m + 0x300, &hd, &hn)) return 0;
-    if (dn < 1 || dn > 8 || hn > 64) return 0;
+    if (dn < 1 || dn > MAXDECK || hn > 64) return 0;   // 牌組 = 已解鎖的詭計卡，遊戲共 18 種
     if (strict && hn < 1) return 0;
     u64 c0 = rq(dd);
     if (!isObj(c0)) return 0;
@@ -361,7 +363,7 @@ static const char *cardName(i32 id) {
 
 // tdVt：牌組裡真卡的 ItemName ITextData vtable。
 // 已被釋放、記憶體被重用的「假卡」(+10 剛好等於 Class) 這個值會不一樣，藉此排除。
-typedef struct { u64 hand[64]; int hn; u64 deck[8]; int dn; u64 tdVt; } CatCtx;
+typedef struct { u64 hand[64]; int hn; u64 deck[MAXDECK]; int dn; u64 tdVt; } CatCtx;
 static int cbCat(u64 addr, u64 val, void *vctx) {
     (void)val;
     CatCtx *c = (CatCtx *)vctx;
@@ -384,7 +386,7 @@ static void buildCatalog(u64 mgr) {
     catN = 0;
     if (!tarr(mgr + 0x300, &hd, &hn) || !tarr(mgr + 0x2F0, &dd, &dn) || dn < 1) return;
     for (int i = 0; i < hn && i < 64; i++) c.hand[c.hn++] = rq(hd + i * 8);
-    for (int i = 0; i < dn && i < 8; i++) c.deck[c.dn++] = rq(dd + i * 8);
+    for (int i = 0; i < dn && i < MAXDECK; i++) c.deck[c.dn++] = rq(dd + i * 8);
     u64 cls = rq(rq(dd) + 0x10);
     u64 tv = rq(rq(rq(dd) + 0x38));
     c.tdVt = inMod(tv) ? tv : 0;

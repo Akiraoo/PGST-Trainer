@@ -36,7 +36,7 @@ local function validMgr(m, strict)
   if not isObj(m) then return false end
   local dd, dn = tarr(m + 0x2F0)
   local hd, hn = tarr(m + 0x300)
-  if not (dd and hn and dn >= 1 and dn <= 8 and hn <= 64) then return false end
+  if not (dd and hn and dn >= 1 and dn <= 32 and hn <= 64) then return false end
   if strict and hn < 1 then return false end
   local c0 = rq(dd)
   if not isObj(c0) then return false end

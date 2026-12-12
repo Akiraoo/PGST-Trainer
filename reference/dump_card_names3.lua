@@ -149,7 +149,7 @@ local function validMgr(m)
   if not isObj(m) then return false end
   local dd, dn = tarr(m + 0x2F0)
   local hd, hn = tarr(m + 0x300)
-  if not (dd and hn and dn >= 1 and dn <= 8 and hn >= 1 and hn <= 64) then return false end
+  if not (dd and hn and dn >= 1 and dn <= 32 and hn >= 1 and hn <= 64) then return false end
   local cls = rq(rq(dd) + 0x10)
   for i = 0, dn - 1 do
     local c = rq(dd + i * 8)
